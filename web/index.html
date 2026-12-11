@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tankline monitors your water tank and controls its refill pump from a Raspberry Pi.">
+  <title>Tankline | Water tank monitoring</title>
+  <link rel="stylesheet" href="/home.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="shell nav" aria-label="Main navigation">
+      <a class="brand" href="/" aria-label="Tankline home"><span class="brand-mark" aria-hidden="true"><i></i></span>Tankline</a>
+      <div class="nav-links">
+        <a href="#how-it-works">How it works</a>
+        <a class="nav-dashboard" href="/dashboard">Dashboard <span aria-hidden="true">↗</span></a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> Water tank monitoring</p>
+        <h1 id="hero-title">Know your tank.<br><em>Control your pump.</em></h1>
+        <p class="intro">See how much water is in your tank, get a warning when it runs low, and manage your refill pump from one dashboard.</p>
+        <a class="primary" href="/dashboard">Open dashboard <span aria-hidden="true">→</span></a>
+        <p class="platform"><span aria-hidden="true"></span> Powered by Raspberry Pi 3 B+</p>
+      </div>
+      <figure class="hero-photo">
+        <img src="/tank-hero.jpg" alt="A dark green rainwater storage tank in the Kenyan highlands" width="1536" height="1024" fetchpriority="high">
+      </figure>
+    </section>
+
+    <section class="features" id="how-it-works" aria-labelledby="features-title">
+      <h2 id="features-title">How it works</h2>
+      <div class="feature-grid">
+        <article>
+          <span class="feature-icon level-icon" aria-hidden="true"><i></i></span>
+          <h3>Track your water level</h3>
+          <p>An ultrasonic sensor measures the distance to the water surface. The dashboard shows the current level and its recent trend.</p>
+        </article>
+        <article>
+          <span class="feature-icon alert-icon" aria-hidden="true">!</span>
+          <h3>Get low-water warnings</h3>
+          <p>When water reaches the low threshold, Tankline shows a warning and sounds the buzzer at the tank.</p>
+        </article>
+        <article>
+          <span class="feature-icon pump-icon" aria-hidden="true">↻</span>
+          <h3>Manage refills</h3>
+          <p>Switch the pump on or off from the dashboard, or use automatic mode to refill between the configured limits.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell footer"><a class="brand" href="/">Tankline</a><span>Water level &amp; pump control</span></footer>
+</body>
+</html>

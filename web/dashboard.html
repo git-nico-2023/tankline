@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102d27">
+  <meta name="description" content="Monitor the water level, pump, and alerts for your Tankline controller.">
+  <title>Dashboard · Tankline</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <script src="/dashboard.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to dashboard</a>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Tankline">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <span>Tankline</span>
+      </a>
+      <nav class="side-nav" aria-label="Dashboard sections">
+        <a href="#overview" aria-current="location"><span class="nav-icon icon-overview" aria-hidden="true"></span>Overview</a>
+        <a href="#history"><span class="nav-icon icon-history" aria-hidden="true"></span>Level history</a>
+        <a href="#alerts"><span class="nav-icon icon-alert" aria-hidden="true"></span>Alerts</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-device">
+          <span class="device-icon" aria-hidden="true"></span>
+          <div><span>Controller</span><strong>Raspberry Pi 3 B+</strong></div>
+        </div>
+        <a class="home-link" href="/"><span aria-hidden="true">←</span> Back to home</a>
+      </div>
+    </aside>
+
+    <main class="workspace" id="main" tabindex="-1">
+      <div class="topline">
+        <p class="topline-label">Tank monitoring</p>
+        <div class="connection" id="connection" data-state="pending" aria-live="polite">
+          <span class="connection-dot" aria-hidden="true"></span><span id="connection-label">Connecting</span>
+        </div>
+      </div>
+
+      <div class="workspace-content" id="overview">
+        <header class="page-heading">
+          <h1>Tank overview</h1>
+          <p class="last-sample" id="last-sample">Waiting for first reading</p>
+        </header>
+
+        <div class="overview-grid">
+          <section class="panel level-panel" aria-labelledby="water-title">
+            <header class="panel-heading">
+              <div class="panel-label">
+                <span class="panel-icon icon-water" aria-hidden="true"></span>
+                <h2 id="water-title">Water level</h2>
+              </div>
+              <span class="status-tag" data-tone="neutral" id="water-status">Waiting</span>
+            </header>
+
+            <div class="level-content">
+              <div class="level-reading">
+                <p class="primary-reading"><span id="level-value">—</span><span class="reading-unit" id="level-unit" hidden>%</span></p>
+                <p class="reading-caption">of usable tank depth</p>
+                <dl class="level-meta">
+                  <div>
+                    <dt>Sensor distance</dt>
+                    <dd id="distance-value">—</dd>
+                  </div>
+                  <div>
+                    <dt>Low level warning</dt>
+                    <dd id="threshold-value">—</dd>
+                  </div>
+                  <div>
+                    <dt>Pump stop level</dt>
+                    <dd id="high-threshold-value">—</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div class="tank-visual" id="tank-visual" data-available="false" aria-hidden="true">
+                <div class="tank-cap"></div>
+                <div class="tank-vessel">
+                  <div class="tank-water" id="tank-water"></div>
+                  <div class="tank-threshold" id="tank-threshold" hidden></div>
+                </div>
+                <div class="tank-scale">
+                  <span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel pump-panel" aria-labelledby="pump-title">
+            <header class="panel-heading">
+              <div class="panel-label">
+                <span class="panel-icon icon-pump" aria-hidden="true">⏻</span>
+                <h2 id="pump-title">Pump control</h2>
+              </div>
+              <span class="status-tag" data-tone="neutral" id="pump-status">Unknown</span>
+            </header>
+            <div class="pump-body">
+              <div>
+                <h3>Pump mode</h3>
+                <div class="pump-actions" role="group" aria-label="Pump mode">
+                  <button type="button" data-pump="auto" aria-pressed="false" disabled>Auto</button>
+                  <button type="button" data-pump="on" aria-pressed="false" disabled>On</button>
+                  <button type="button" data-pump="off" aria-pressed="false" disabled>Off</button>
+                </div>
+              </div>
+              <p class="pump-description" id="pump-description">Waiting for the controller before enabling pump controls.</p>
+              <p class="command-feedback" id="command-feedback" role="status" hidden></p>
+            </div>
+            <div class="pump-footer">
+              <span class="buzzer-icon" aria-hidden="true"></span>
+              <div><span class="buzzer-label">Buzzer</span><strong id="buzzer-status">Unknown</strong></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="detail-grid">
+          <section class="panel history-panel" id="history" aria-labelledby="history-title">
+            <header class="panel-heading">
+              <div class="panel-label">
+                <span class="panel-icon icon-history" aria-hidden="true"></span>
+                <h2 id="history-title">Level history</h2>
+              </div>
+              <span class="history-count" id="history-count">No samples</span>
+            </header>
+            <figure class="chart">
+              <div class="chart-frame" id="chart-frame">
+                <canvas id="level-chart" aria-hidden="true"></canvas>
+                <p class="chart-empty" id="chart-empty">Water level readings will appear here.</p>
+              </div>
+              <figcaption class="visually-hidden" id="chart-summary">Level history is waiting for readings.</figcaption>
+            </figure>
+          </section>
+
+          <section class="panel alerts-panel" id="alerts" aria-labelledby="alerts-title">
+            <header class="panel-heading">
+              <div class="panel-label">
+                <span class="panel-icon icon-alert" aria-hidden="true"></span>
+                <h2 id="alerts-title">System alerts</h2>
+              </div>
+              <span class="status-tag" data-tone="neutral" id="alert-status">Waiting</span>
+            </header>
+            <p class="alert-summary" id="alert-summary" data-tone="neutral" role="status" tabindex="-1">Waiting for controller status.</p>
+            <button class="acknowledge-button" id="acknowledge-button" type="button" disabled hidden>Acknowledge alarm</button>
+            <p class="command-feedback alarm-feedback" id="alarm-feedback" role="status" hidden></p>
+            <ul class="event-list" id="event-list" aria-label="Recent system activity"></ul>
+            <p class="journal-warning" id="journal-warning" role="status" hidden>Some events could not be saved to the log.</p>
+            <a class="event-download" href="/api/events.csv" download>Download event log <span aria-hidden="true">↓</span></a>
+          </section>
+        </div>
+
+        <section class="panel simulation-panel" id="simulation" aria-labelledby="simulation-title" hidden>
+          <div>
+            <h2 id="simulation-title">Simulation controls</h2>
+            <p>Set a test level to see how the dashboard and pump respond.</p>
+          </div>
+          <div class="simulation-actions" role="group" aria-label="Simulated water level">
+            <button type="button" data-simulate="low" disabled>Low</button>
+            <button type="button" data-simulate="normal" disabled>Mid-level</button>
+            <button type="button" data-simulate="high" disabled>Full</button>
+            <button type="button" id="hold-level" disabled>Hold level</button>
+          </div>
+          <p class="command-feedback simulation-feedback" id="simulation-feedback" role="status" hidden></p>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
